@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0a0a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="description" content="Kalkulator PPM i CPM - Mifflin-St Jeor">
+<title>Kalkulator Kalorii</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Quicksand:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    min-height: 100vh;
+    min-height: 100dvh;
+    background: linear-gradient(145deg, #0a0a12 0%, #0d0d1a 40%, #110d1a 100%);
+    font-family: 'Quicksand', 'Segoe UI', system-ui, sans-serif;
+    color: #e0dfe8;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .card {
+    background: rgba(16, 16, 30, 0.9);
+    border: 1px solid rgba(120, 80, 255, 0.15);
+    border-radius: 16px;
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    max-width: 440px;
+    width: 100%;
+    padding: 32px 24px;
+    position: relative;
+    overflow: hidden;
+  }
+  .card::before {
+    content: '';
+    position: absolute;
+    top: -1px; left: -1px; right: -1px;
+    height: 3px;
+    background: linear-gradient(90deg, #6c3bff, #a855f7, #6c3bff);
+    border-radius: 16px 16px 0 0;
+  }
+
+  .title {
+    font-family: 'Orbitron', monospace;
+    font-size: 20px;
+    font-weight: 900;
+    letter-spacing: 2px;
+    text-align: center;
+    background: linear-gradient(135deg, #a78bfa, #7c3aed, #c084fc);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 4px;
+  }
+  .subtitle {
+    text-align: center;
+    color: #6b6b8a;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin-bottom: 24px;
+  }
+
+  .gender-toggle {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+  .gender-btn {
+    flex: 1;
+    padding: 10px;
+    border: 1px solid rgba(120, 80, 255, 0.2);
+    border-radius: 10px;
+    background: rgba(30, 30, 50, 0.5);
+    color: #8888aa;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.25s ease;
+    text-align: center;
+    -webkit-appearance: none;
+  }
+  .gender-btn:hover { border-color: rgba(120, 80, 255, 0.4); }
+  .gender-btn.active {
+    background: rgba(108, 59, 255, 0.15);
+    border-color: #7c3aed;
+    color: #c4b5fd;
+    box-shadow: 0 0 20px rgba(108, 59, 255, 0.1);
+  }
+
+  .fields-row {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 18px;
+  }
+  .field { flex: 1; }
+  .field-sm { flex: 0.7; }
+  .field-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #6b6b8a;
+    margin-bottom: 5px;
+  }
+  .field-input {
+    width: 100%;
+    padding: 10px 12px;
+    background: rgba(20, 20, 38, 0.8);
+    border: 1px solid rgba(120, 80, 255, 0.12);
+    border-radius: 10px;
+    color: #e0dfe8;
+    font-family: 'Quicksand', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    outline: none;
+    transition: border-color 0.2s;
+    -webkit-appearance: none;
+  }
+  .field-input:focus {
+    border-color: rgba(124, 58, 237, 0.5);
+    box-shadow: 0 0 12px rgba(108, 59, 255, 0.08);
+  }
+
+  .section-label {
+    font-size: 10px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: #6b6b8a;
+    margin-bottom: 8px;
+  }
+
+  .pal-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-bottom: 22px;
+  }
+  .pal-option {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 12px;
+    border: 1px solid rgba(120, 80, 255, 0.1);
+    border-radius: 10px;
+    background: rgba(20, 20, 38, 0.5);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .pal-option:hover { border-color: rgba(120, 80, 255, 0.3); }
+  .pal-option.active {
+    background: rgba(108, 59, 255, 0.1);
+    border-color: rgba(124, 58, 237, 0.4);
+  }
+  .pal-radio {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    border: 2px solid #444;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: border-color 0.2s;
+  }
+  .pal-option.active .pal-radio { border-color: #7c3aed; }
+  .pal-radio-inner {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: #7c3aed;
+    transform: scale(0);
+    transition: transform 0.2s;
+  }
+  .pal-option.active .pal-radio-inner { transform: scale(1); }
+  .pal-text { flex: 1; min-width: 0; }
+  .pal-name { font-size: 13px; font-weight: 600; color: #c8c8e0; }
+  .pal-desc { font-size: 10px; color: #5a5a78; margin-top: 1px; }
+  .pal-val {
+    font-family: 'Orbitron', monospace;
+    font-size: 11px;
+    color: #6b6b8a;
+    flex-shrink: 0;
+  }
+
+  .calc-btn {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #6c3bff, #7c3aed);
+    color: #fff;
+    font-family: 'Orbitron', monospace;
+    font-size: 14px;
+    font-weight: 700;
+    letter-spacing: 2px;
+    cursor: pointer;
+    transition: all 0.3s;
+    -webkit-appearance: none;
+  }
+  .calc-btn:active {
+    transform: scale(0.98);
+    box-shadow: 0 2px 15px rgba(108, 59, 255, 0.3);
+  }
+
+  .results {
+    margin-top: 22px;
+    padding-top: 18px;
+    border-top: 1px solid rgba(120, 80, 255, 0.1);
+    display: none;
+  }
+  .results.visible { display: block; }
+
+  .result-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid rgba(255,255,255,0.03);
+    opacity: 0;
+    transform: translateY(8px);
+    animation: fadeSlideIn 0.35s ease forwards;
+  }
+  .result-row:last-child { border-bottom: none; }
+  .result-row:nth-child(2) { animation-delay: 0.05s; }
+  .result-row:nth-child(3) { animation-delay: 0.1s; }
+  .result-row:nth-child(4) { animation-delay: 0.15s; }
+
+  .result-highlight {
+    background: rgba(108, 59, 255, 0.06);
+    border-radius: 10px;
+    padding: 10px 12px !important;
+    margin: 2px -12px;
+  }
+
+  .result-label { font-size: 12px; color: #7a7a9a; font-weight: 500; }
+  .result-value {
+    font-family: 'Orbitron', monospace;
+    font-size: 18px;
+    font-weight: 700;
+  }
+  .result-unit { font-size: 11px; font-weight: 400; color: #6b6b8a; margin-left: 3px; }
+
+  .r-ppm .result-value { color: #a78bfa; }
+  .r-cpm .result-value { color: #c084fc; }
+  .r-def .result-value { color: #f87171; }
+  .r-sur .result-value { color: #34d399; }
+
+  .formula-note {
+    font-size: 9px;
+    color: #44445a;
+    text-align: center;
+    margin-top: 14px;
+    letter-spacing: 0.3px;
+  }
+
+  @keyframes fadeSlideIn {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+
+<div class="card">
+  <div class="title">KALKULATOR KALORII</div>
+  <div class="subtitle">MIFFLIN-ST JEOR - PPM & CPM</div>
+
+  <div class="gender-toggle">
+    <button class="gender-btn active" id="btn-male" onclick="setGender('male')">♂ Mężczyzna</button>
+    <button class="gender-btn" id="btn-female" onclick="setGender('female')">♀ Kobieta</button>
+  </div>
+
+  <div class="fields-row">
+    <div class="field">
+      <div class="field-label">Waga (kg)</div>
+      <input class="field-input" type="number" id="weight" value="" placeholder="kg" inputmode="decimal">
+    </div>
+    <div class="field">
+      <div class="field-label">Wzrost (cm)</div>
+      <input class="field-input" type="number" id="height" value="" placeholder="cm" inputmode="decimal">
+    </div>
+    <div class="field field-sm">
+      <div class="field-label">Wiek</div>
+      <input class="field-input" type="number" id="age" value="" placeholder="lat" inputmode="numeric">
+    </div>
+  </div>
+
+  <div class="section-label">Poziom aktywności (PAL)</div>
+  <div class="pal-grid" id="pal-grid"></div>
+
+  <button class="calc-btn" onclick="calculate()">OBLICZ</button>
+
+  <div class="results" id="results">
+    <div class="result-row r-ppm">
+      <span class="result-label">PPM (podstawowa przemiana materii)</span>
+      <span class="result-value"><span id="v-ppm">-</span><span class="result-unit">kcal</span></span>
+    </div>
+    <div class="result-row r-cpm result-highlight">
+      <span class="result-label">CPM (całkowita przemiana materii)</span>
+      <span class="result-value"><span id="v-cpm">-</span><span class="result-unit">kcal</span></span>
+    </div>
+    <div class="result-row r-def">
+      <span class="result-label">Deficyt (-500 kcal)</span>
+      <span class="result-value"><span id="v-def">-</span><span class="result-unit">kcal</span></span>
+    </div>
+    <div class="result-row r-sur">
+      <span class="result-label">Nadwyżka (+300 kcal)</span>
+      <span class="result-value"><span id="v-sur">-</span><span class="result-unit">kcal</span></span>
+    </div>
+  </div>
+
+  <div class="formula-note">
+    ♂ PPM = 10×W + 6.25×H - 5×A + 5 &nbsp;|&nbsp; ♀ PPM = 10×W + 6.25×H - 5×A - 161
+  </div>
+</div>
+
+<script>
+  let gender = 'male';
+  let pal = 1.55;
+
+  const palOptions = [
+    { label: 'Siedzący tryb życia', value: 1.2, desc: 'Praca biurowa, brak treningu' },
+    { label: 'Niska aktywność', value: 1.375, desc: '1-2 treningi/tydzień' },
+    { label: 'Umiarkowana aktywność', value: 1.55, desc: '3-5 treningów/tydzień' },
+    { label: 'Wysoka aktywność', value: 1.725, desc: '6-7 treningów/tydzień' },
+    { label: 'Bardzo wysoka aktywność', value: 1.9, desc: '2x dziennie / praca fizyczna' },
+  ];
+
+  function renderPal() {
+    const grid = document.getElementById('pal-grid');
+    grid.innerHTML = palOptions.map(o => `
+      <div class="pal-option ${pal === o.value ? 'active' : ''}" onclick="setPal(${o.value})">
+        <div class="pal-radio"><div class="pal-radio-inner"></div></div>
+        <div class="pal-text">
+          <div class="pal-name">${o.label}</div>
+          <div class="pal-desc">${o.desc}</div>
+        </div>
+        <div class="pal-val">×${o.value}</div>
+      </div>
+    `).join('');
+  }
+
+  function setGender(g) {
+    gender = g;
+    document.getElementById('btn-male').classList.toggle('active', g === 'male');
+    document.getElementById('btn-female').classList.toggle('active', g === 'female');
+  }
+
+  function setPal(v) {
+    pal = v;
+    renderPal();
+  }
+
+  function calculate() {
+    const w = parseFloat(document.getElementById('weight').value);
+    const h = parseFloat(document.getElementById('height').value);
+    const a = parseInt(document.getElementById('age').value);
+    if (isNaN(w) || isNaN(h) || isNaN(a) || w <= 0 || h <= 0 || a <= 0) return;
+
+    let ppm = 10 * w + 6.25 * h - 5 * a + (gender === 'male' ? 5 : -161);
+    const cpm = ppm * pal;
+
+    document.getElementById('v-ppm').textContent = Math.round(ppm);
+    document.getElementById('v-cpm').textContent = Math.round(cpm);
+    document.getElementById('v-def').textContent = Math.round(cpm - 500);
+    document.getElementById('v-sur').textContent = Math.round(cpm + 300);
+
+    const res = document.getElementById('results');
+    res.classList.add('visible');
+    // Re-trigger animations
+    res.querySelectorAll('.result-row').forEach(row => {
+      row.style.animation = 'none';
+      row.offsetHeight;
+      row.style.animation = '';
+    });
+  }
+
+  renderPal();
+</script>
+
+</body>
+</html>
